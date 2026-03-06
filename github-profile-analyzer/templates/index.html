@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body class="home-page">
+
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <nav class="navbar">
+        <div class="nav-logo">
+            <span class="logo-bracket">{</span>
+            <span class="logo-text">GH</span>
+            <span class="logo-bracket">}</span>
+        </div>
+        <span class="nav-tag">// profile analyzer</span>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <div class="badge animate-in" style="--delay: 0s">
+                <span class="badge-dot"></span>
+                <span>GitHub REST API v3</span>
+            </div>
+
+            <h1 class="hero-title animate-in" style="--delay: 0.1s">
+                Decode any<br>
+                <span class="title-accent">GitHub Developer</span>
+            </h1>
+
+            <p class="hero-sub animate-in" style="--delay: 0.2s">
+                Enter a username → get repository stats, language breakdown,<br>
+                top projects, and developer insights instantly.
+            </p>
+
+            {% if error %}
+            <div class="error-box animate-in" style="--delay: 0.25s">
+                <span class="error-icon">⚠</span>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form class="search-form animate-in" style="--delay: 0.3s" action="/analyze" method="POST">
+                <div class="input-group">
+                    <span class="input-prefix">github.com /</span>
+                    <input
+                        type="text"
+                        name="username"
+                        id="username"
+                        placeholder="torvalds"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    />
+                </div>
+                <button type="submit" class="btn-analyze" id="submitBtn">
+                    <span class="btn-text">Analyze Profile</span>
+                    <span class="btn-arrow">→</span>
+                    <div class="btn-loader hidden">
+                        <span></span><span></span><span></span>
+                    </div>
+                </button>
+            </form>
+
+            <div class="examples animate-in" style="--delay: 0.4s">
+                <span class="examples-label">Try:</span>
+                <button class="example-chip" onclick="fillUsername('torvalds')">torvalds</button>
+                <button class="example-chip" onclick="fillUsername('gaearon')">gaearon</button>
+                <button class="example-chip" onclick="fillUsername('sindresorhus')">sindresorhus</button>
+                <button class="example-chip" onclick="fillUsername('octocat')">octocat</button>
+            </div>
+        </div>
+
+        <div class="hero-visual animate-in" style="--delay: 0.5s">
+            <div class="terminal">
+                <div class="terminal-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title">analysis.py</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="t-line"><span class="t-comment"># Fetching profile...</span></div>
+                    <div class="t-line"><span class="t-key">username</span><span class="t-op"> = </span><span class="t-str">"gaearon"</span></div>
+                    <div class="t-line t-blank"></div>
+                    <div class="t-line"><span class="t-comment"># Results</span></div>
+                    <div class="t-line"><span class="t-key">repos</span><span class="t-op">      → </span><span class="t-num">280</span></div>
+                    <div class="t-line"><span class="t-key">stars</span><span class="t-op">      → </span><span class="t-num">210,000+</span></div>
+                    <div class="t-line"><span class="t-key">language</span><span class="t-op">   → </span><span class="t-str">"JavaScript"</span></div>
+                    <div class="t-line"><span class="t-key">top_repo</span><span class="t-op">   → </span><span class="t-str">"react"</span></div>
+                    <div class="t-line t-blank"></div>
+                    <div class="t-line"><span class="t-comment"># Insight</span></div>
+                    <div class="t-line t-insight"><span class="t-str">"Highly influential developer<br>&nbsp;&nbsp;&nbsp;with massive community impact."</span></div>
+                    <div class="t-cursor">▋</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section class="features animate-in" style="--delay: 0.6s">
+        <div class="feature-card">
+            <span class="feat-icon">📊</span>
+            <h3>Repository Stats</h3>
+            <p>Count, stars, forks across all public repos</p>
+        </div>
+        <div class="feature-card">
+            <span class="feat-icon">🔬</span>
+            <h3>Language Analysis</h3>
+            <p>Visual breakdown of programming language usage</p>
+        </div>
+        <div class="feature-card">
+            <span class="feat-icon">🏆</span>
+            <h3>Top Projects</h3>
+            <p>Most starred repositories ranked by popularity</p>
+        </div>
+        <div class="feature-card">
+            <span class="feat-icon">💡</span>
+            <h3>AI-Style Insights</h3>
+            <p>Automated developer profile summary and context</p>
+        </div>
+    </section>
+
+    <script src="../static/script.js"></script>
+</body>
+</html>

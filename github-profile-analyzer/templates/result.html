@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ data.username }} — GitHub Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="result-page">
+
+    <div class="bg-grid"></div>
+
+    <nav class="navbar">
+        <div class="nav-logo">
+            <span class="logo-bracket">{</span>
+            <span class="logo-text">GH</span>
+            <span class="logo-bracket">}</span>
+        </div>
+        <a href="/" class="nav-back">← New Search</a>
+    </nav>
+
+    <div class="result-container">
+
+        <!-- Profile Header -->
+        <div class="profile-header card animate-in" style="--delay:0s">
+            <div class="profile-avatar-wrap">
+                <img src="{{ data.avatar }}" alt="{{ data.username }}" class="profile-avatar" />
+                <span class="profile-badge">{{ data.joined }}</span>
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ data.name }}</h1>
+                <p class="profile-handle">
+                    <a href="{{ data.github_url }}" target="_blank">@{{ data.username }}</a>
+                </p>
+                <p class="profile-bio">{{ data.bio }}</p>
+                {% if data.location != 'Unknown' %}
+                <p class="profile-location">📍 {{ data.location }}</p>
+                {% endif %}
+                <div class="profile-follow">
+                    <span><strong>{{ data.followers }}</strong> followers</span>
+                    <span class="divider">·</span>
+                    <span><strong>{{ data.following }}</strong> following</span>
+                </div>
+            </div>
+            <a href="{{ data.github_url }}" target="_blank" class="btn-github">
+                View on GitHub ↗
+            </a>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card animate-in" style="--delay:0.05s">
+                <span class="stat-label">Repositories</span>
+                <span class="stat-value">{{ data.repos }}</span>
+                <span class="stat-sub">public repos</span>
+            </div>
+            <div class="stat-card animate-in" style="--delay:0.1s">
+                <span class="stat-label">Total Stars</span>
+                <span class="stat-value">
+                    {% if data.stars >= 1000 %}
+                        {{ "%.1f"|format(data.stars / 1000) }}k
+                    {% else %}
+                        {{ data.stars }}
+                    {% endif %}
+                </span>
+                <span class="stat-sub">across all repos</span>
+            </div>
+            <div class="stat-card animate-in" style="--delay:0.15s">
+                <span class="stat-label">Top Language</span>
+                <span class="stat-value lang-val">{{ data.top_language }}</span>
+                <span class="stat-sub">most used</span>
+            </div>
+            <div class="stat-card animate-in" style="--delay:0.2s">
+                <span class="stat-label">Top Repository</span>
+                <span class="stat-value repo-val">{{ data.top_repo }}</span>
+                <span class="stat-sub">most starred</span>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+
+            <!-- Language Chart -->
+            <div class="card chart-card animate-in" style="--delay:0.25s">
+                <h2 class="card-title">Language Breakdown</h2>
+                {% if data.languages %}
+                <div class="chart-wrap">
+                    <canvas id="langChart"></canvas>
+                </div>
+                <div class="lang-legend">
+                    {% for lang, count in data.languages %}
+                    <div class="lang-item">
+                        <span class="lang-dot" data-index="{{ loop.index0 }}"></span>
+                        <span class="lang-name">{{ lang }}</span>
+                        <span class="lang-count">{{ count }} repos</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-state">No language data found.</p>
+                {% endif %}
+            </div>
+
+            <!-- Top Repositories -->
+            <div class="card repos-card animate-in" style="--delay:0.3s">
+                <h2 class="card-title">Top Repositories</h2>
+                <div class="repos-list">
+                    {% for repo in data.top_repos %}
+                    <a href="{{ repo.url }}" target="_blank" class="repo-item">
+                        <div class="repo-top">
+                            <span class="repo-name">{{ repo.name }}</span>
+                            <span class="repo-stars">★ {{ repo.stars }}</span>
+                        </div>
+                        <p class="repo-desc">{{ repo.description[:80] }}{% if repo.description|length > 80 %}...{% endif %}</p>
+                        <div class="repo-meta">
+                            {% if repo.language != 'N/A' %}
+                            <span class="repo-lang">{{ repo.language }}</span>
+                            {% endif %}
+                            <span class="repo-forks">⑂ {{ repo.forks }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Insight Box -->
+        <div class="card insight-card animate-in" style="--delay:0.35s">
+            <h2 class="card-title">Developer Insight</h2>
+            <p class="insight-text">{{ data.insight }}</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Language chart data from Flask
+        const langData = {
+            labels: [{% for lang, count in data.languages %}"{{ lang }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+            counts: [{% for lang, count in data.languages %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}]
+        };
+
+        const COLORS = ["#00ff88", "#0088ff", "#ff6644", "#ffcc00", "#cc44ff", "#00ccff"];
+
+        // Set legend dot colors
+        document.querySelectorAll('.lang-dot').forEach(dot => {
+            const idx = parseInt(dot.dataset.index);
+            dot.style.background = COLORS[idx % COLORS.length];
+        });
+
+        // Render Chart
+        if (langData.labels.length > 0) {
+            const ctx = document.getElementById('langChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: langData.labels,
+                    datasets: [{
+                        data: langData.counts,
+                        backgroundColor: COLORS.slice(0, langData.labels.length),
+                        borderColor: '#0d0d0d',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1a1a2e',
+                            borderColor: '#00ff88',
+                            borderWidth: 1,
+                            titleColor: '#00ff88',
+                            bodyColor: '#e0e0e0',
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.parsed} repositories`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    <script src="../static/script.js"></script>
+</body>
+</html>
